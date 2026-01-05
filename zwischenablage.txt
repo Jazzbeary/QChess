@@ -1,0 +1,73 @@
+import pygame as p
+import ChessEngine
+import math
+
+
+# Note: Squares are named after the following pattern: The first digit is for the x axis beginning with 1; the second digit is for the y axis beginning with 1 at the bottom; i.g. the square at the top left corner is 18.
+WIDTH = HEIGHT = 512
+DIMENSION = 8
+SQUARE_SIZE = WIDTH / DIMENSION
+MAX_FPS = 15
+IMAGES = {}
+
+def loadImages():
+    pieces = ["bB", "bK", "bN", "bP", "bQ", "bR", "wB", "wK", "wN", "wP", "wQ", "wR"]
+    for piece in pieces:
+        IMAGES[piece] = p.transform.scale(p.image.load("Images/drive-download-20260103T225221Z-3-001/" + piece + ".png"), (SQUARE_SIZE, SQUARE_SIZE))
+
+        # Note: We can access an image by saying "IMAGES["wP"]"
+
+
+def main():
+    p.init()
+    screen = p.display.set_mode((WIDTH, HEIGHT))
+    clock = p.time.Clock()
+    screen.fill((255,255,255))
+    gameState = ChessEngine.GameState()
+    loadImages()
+    running = True
+    while running:
+        for e in p.event.get():
+            if e.type == p.QUIT:
+                running = False
+            elif e.type == p.MOUSEBUTTONDOWN:
+                x, y = e.pos
+        convertedx = math.ceil(x / SQUARE_SIZE)
+        drawGameState(screen, gameState)
+        clock.tick(MAX_FPS)
+        p.display.flip()
+        if e.type == p.QUIT:
+            running = False
+        elif e.type == p.MOUSEBUTTONDOWN:
+            x, y = e.pos
+            square = 11
+            if e.button == 1:
+                print("coords: ", x,y)
+                markSquare(square)
+def drawGameState(screen, gameState):
+    drawBoard(screen)
+    drawPieces(screen, gameState.board)
+
+def drawBoard(screen):
+    colors = [(255,255,255), (119, 149, 86)]
+    for row in range(DIMENSION):
+        for column in range(DIMENSION):
+            color = colors[((row+column)%2)]
+            p.draw.rect(screen, color, p.Rect(column * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
+
+def drawPieces(screen, board):
+    for row in range(DIMENSION):
+        for column in range(DIMENSION):
+            piece = board[row][column]
+            if piece != "--":
+                screen.blit(IMAGES[piece], p.Rect(column * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
+
+def markSquare(square):
+    print("mark square ", square)
+
+def unmarkSquare(square):
+    print("unmark square ", square)
+
+print("test1")
+main()
+print("test2")

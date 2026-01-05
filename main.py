@@ -1,48 +1,88 @@
-import tkinter as tk
+import pygame as p
+import ChessEngine
+import math
 
 
-board = tk.Tk()
+# Note: Squares are named after the following pattern: The first number is for the x axis beginning with 1; the second number is for the y axis beginning with 1 at the top; i.g. the square at the top left corner is (1,1).
+WIDTH = HEIGHT = 512
+DIMENSION = 8
+SQUARE_SIZE = WIDTH / DIMENSION
+MAX_FPS = 15
+IMAGES = {}
+pickedSquare = ()
+pickedSquareX = 9
+pickedSquareY = 9
 
-board.geometry("640x640")
-board.title("Board1")
+def loadImages():
+    pieces = ["bB", "bK", "bN", "bP", "bQ", "bR", "wB", "wK", "wN", "wP", "wQ", "wR"]
+    for piece in pieces:
+        IMAGES[piece] = p.transform.scale(p.image.load("Images/drive-download-20260103T225221Z-3-001/" + piece + ".png"), (SQUARE_SIZE, SQUARE_SIZE))
 
-label = tk.Label(board, text="Board", font=("arial", 18))
-label.pack()
+        # Note: We can access an image by saying "IMAGES["wP"]"
 
-buttonframe = tk.Frame(board)
-buttonframe.columnconfigure(0, weight=1)
-buttonframe.columnconfigure(1, weight=1)
-buttonframe.columnconfigure(2, weight=1)
-buttonframe.columnconfigure(3, weight=1)
-buttonframe.columnconfigure(4, weight=1)
-buttonframe.columnconfigure(5, weight=1)
-buttonframe.columnconfigure(6, weight=1)
-buttonframe.columnconfigure(7, weight=1)
+def main():
+    global pickedSquareX, pickedSquareY
+    p.init()
+    screen = p.display.set_mode((WIDTH, HEIGHT))
+    clock = p.time.Clock()
+    screen.fill((255,255,255))
+    gameState = ChessEngine.GameState()
+    loadImages()
+    running = True
+    while running:
+        for e in p.event.get():
+            if e.type == p.QUIT:
+                running = False
+            elif e.type == p.MOUSEBUTTONDOWN:
+                x, y = e.pos
+                # convert to 0-based row, col indices
+                #col = math.ceil(y / SQUARE_SIZE)
+                #row = math.ceil(x / SQUARE_SIZE)
+                col = int(x // SQUARE_SIZE)
+                row = int(y // SQUARE_SIZE)
+                # avoid appending the same square twice in a row
 
-btn1 = tk.Button(buttonframe, text="R",font=("arial", 12))
-btn1.grid(row=0, column=0, sticky=tk.W+tk.E)
+                if e.button == 1:
+                    pickedSquareX = row
+                    pickedSquareY = col
+                elif e.button == 3 and pickedSquareX == row and pickedSquareY == col:
+                    pickedSquareX = 9
+                    pickedSquareY = 9
+                print(pickedSquareX, pickedSquareY)
 
-btn2 = tk.Button(buttonframe, text="N",font=("arial", 12))
-btn2.grid(row=0, column=1, sticky=tk.W+tk.E)
+        drawGameState(screen, gameState)
+        clock.tick(MAX_FPS)
+        p.display.flip()
 
-btn3 = tk.Button(buttonframe, text="B",font=("arial", 12))
-btn3.grid(row=0, column=2, sticky=tk.W+tk.E)
 
-btn4 = tk.Button(buttonframe, text="Q",font=("arial", 12))
-btn4.grid(row=0, column=3, sticky=tk.W+tk.E)
+def drawGameState(screen, gameState):
+    drawBoard(screen)
+    markSquares(screen, pickedSquareX, pickedSquareY)
+    drawPieces(screen, gameState.board)
 
-btn5 = tk.Button(buttonframe, text="K",font=("arial", 12))
-btn5.grid(row=0, column=4, sticky=tk.W+tk.E)
+def drawBoard(screen):
+    colors = [(255,255,255), (119, 149, 86)]
+    for row in range(DIMENSION):
+        for column in range(DIMENSION):
+            color = colors[((row+column)%2)]
+            p.draw.rect(screen, color, p.Rect(column * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
 
-btn6 = tk.Button(buttonframe, text="B",font=("arial", 12))
-btn6.grid(row=0, column=5, sticky=tk.W+tk.E)
+def drawPieces(screen, board):
+    for row in range(DIMENSION):
+        for column in range(DIMENSION):
+            piece = board[row][column]
+            if piece != "--":
+                screen.blit(IMAGES[piece], p.Rect(column * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
 
-btn7 = tk.Button(buttonframe, text="N",font=("arial", 12))
-btn7.grid(row=0, column=6, sticky=tk.W+tk.E)
+def markSquares(screen, x, y):
+    if x != 9:
+        print("drawing at:", x, y)
+        p.draw.rect(screen, (235, 125, 106), p.Rect(y * SQUARE_SIZE, x* SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
 
-btn8 = tk.Button(buttonframe, text="R",font=("arial", 12))
-btn8.grid(row=0, column=7, sticky=tk.W+tk.E)
 
-buttonframe.pack(fill="x")
+def unmarkSquare(square):
+    print("unmark square ", square)
 
-board.mainloop()
+print("test1")
+main()
+print("test2")
